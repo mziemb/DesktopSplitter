@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../app/Rdp/RdpLaunchCoordinator.cs" Link="RdpLaunchCoordinator.cs"/>
+    <Compile Include="../../app/Rdp/RdpMenuPolicy.cs" Link="RdpMenuPolicy.cs"/>
     <Compile Include="../../app/Rdp/RdpModels.cs" Link="RdpModels.cs"/>
     <Compile Include="../../app/Rdp/RdpConnectionStore.cs" Link="RdpConnectionStore.cs"/>
   </ItemGroup>

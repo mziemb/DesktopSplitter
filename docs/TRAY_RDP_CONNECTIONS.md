@@ -24,6 +24,24 @@ until a newly chosen layout is launched. Cancelling the picker changes no layout
 Client startup is the confirmation point: the application does not observe remote
 authentication success or read the contents of the remote desktop.
 
+## Connection groups
+
+In **Manage connections…**, enter a group name under **Group** or choose an
+existing group from the adjacent list, then save the connection. For example,
+`Praca` creates **RDP connections → Praca → connection name** in the tray.
+The menu refreshes when the manager closes.
+
+Group names are user-defined, up to 80 characters, and matched without case
+sensitivity. Multiple connections can share a group. A blank group keeps the
+connection directly in the RDP menu. To move or ungroup a connection, edit or
+clear its Group field and save. Empty submenus disappear automatically. This
+milestone supports one level of groups; slashes in names are literal text.
+
+Group changes preserve the connection ID, endpoint and all remembered monitor
+layouts. Existing schema-1 catalogs without Group fields load unchanged as
+ungrouped connections. The first subsequent write retains the original catalog
+as the normal `.bak` backup; no separate migration or auto-connect is performed.
+
 ## Monitor identity and client IDs
 
 Only active Windows desktop displays are eligible, including DesktopSplitter's

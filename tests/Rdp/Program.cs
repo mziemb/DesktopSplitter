@@ -143,6 +143,28 @@ Test("unreadable settings prevents launching; post-launch save failure is report
         () => { }, _ => started++, (_, _, _) => throw new InvalidOperationException("disk full"));
     Check(runner.LaunchAsync(C(), monitors, new[] { "MON-001" }, "MON-001").GetAwaiter().GetResult() == "disk full"); Check(started == 1);
 });
+Test("named groups become menu buckets while ungrouped connections stay at the root", () => {
+    var work = C("Office"); work.Group = "Praca";
+    var home = C("Home"); home.Group = "Dom";
+    var direct = C("Direct");
+    var menu = RdpMenuPolicy.Build(new[] { work, home, direct });
+    Check(menu.Count == 3 && menu[0].Name == "" && menu[0].Connections.Single().Id == direct.Id);
+    Check(menu.Single(g => g.Name == "Praca").Connections.Single().Id == work.Id);
+});
+Test("group matching ignores case and keeps connection identity despite duplicate names", () => {
+    var a = C("Server"); a.Group = "Praca"; var b = C("Server"); b.Group = "praca";
+    var menu = RdpMenuPolicy.Build(new[] { b, a });
+    Check(menu.Count == 1 && menu[0].Connections.Count == 2);
+    Check(menu[0].Connections.Select(c => c.Id).Distinct().Count() == 2);
+    Check(menu[0].Name == RdpMenuPolicy.Build(new[] { a, b })[0].Name);
+});
+Test("Unicode and ampersands are literal group names and invalid names are rejected", () => {
+    var c = C(); c.Group = "Łódź & Praca";
+    Check(RdpMenuPolicy.Build(new[] { c }).Single().Name == c.Group);
+    c.Group = "bad\ngroup"; Fails(c.Validate);
+    c.Group = new string('a', 81); Fails(c.Validate);
+    c.Group = " "; Fails(c.Validate);
+});
 string directory = Path.Combine(Path.GetTempPath(), "ds-rdp-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(directory);
 try
@@ -161,6 +183,32 @@ try
     });
     Test("delete removes only one connection and its layouts", () => {
         string id = store.Load().Connections[0].Id; store.Update(x => x.Connections.RemoveAll(c => c.Id == id)); Check(store.Load().Connections.Single().Name == "Second");
+    });
+    Test("assigning, renaming and clearing a group preserves remembered monitor layouts", () => {
+        var c = C("Grouped"); RdpLayoutPolicy.Remember(c, monitors, new[] { "MON-002" }, "MON-002");
+        store.Update(x => x.Connections.Add(c));
+        foreach (string group in new[] { "Praca", "Biuro", "" }) {
+            store.Update(x => x.Connections.Single(v => v.Id == c.Id).Group = group);
+            var restored = new RdpConnectionStore(path).Load().Connections.Single(v => v.Id == c.Id);
+            Check(restored.Group == group && RdpLayoutPolicy.Recall(restored, monitors)!.PrimaryId == "MON-002");
+        }
+        Check(RdpMenuPolicy.Build(store.Load().Connections).All(g => g.Name == ""));
+    });
+    Test("legacy catalog without group fields loads as ungrouped and keeps layouts", () => {
+        string legacyPath = Path.Combine(directory, "legacy.json");
+        var c = C(); RdpLayoutPolicy.Remember(c, monitors, new[] { "MON-002" }, "MON-002");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(new RdpCatalog { Connections = new() { c } }))!;
+        json["Connections"]![0]!.AsObject().Remove("Group"); File.WriteAllText(legacyPath, json.ToJsonString());
+        var legacy = new RdpConnectionStore(legacyPath);
+        Check(legacy.Load().Connections.Single().Group == "");
+        legacy.Update(x => x.Connections.Single().Group = "Praca");
+        Check(RdpLayoutPolicy.Recall(legacy.Load().Connections.Single(), monitors)!.PrimaryId == "MON-002");
+        Check(!File.ReadAllText(legacyPath + ".bak").Contains("Group"));
+    });
+    Test("invalid group changes cannot overwrite the catalog", () => {
+        string original = File.ReadAllText(path);
+        Fails(() => store.Update(x => x.Connections[0].Group = "bad\r\nvalue"));
+        Check(File.ReadAllText(path) == original);
     });
     Test("corrupt and unknown-schema catalogs cannot be overwritten", () => {
         File.WriteAllText(path, "broken"); Fails(() => store.Update(x => x.Connections.Clear())); Check(File.ReadAllText(path) == "broken");

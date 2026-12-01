@@ -9,6 +9,7 @@ public sealed class RdpConnection
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = string.Empty;
+    public string Group { get; set; } = string.Empty;
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 3389;
     public string UserName { get; set; } = string.Empty;
@@ -20,6 +21,8 @@ public sealed class RdpConnection
         static bool Clean(string? s, int max) => s is not null && s.Length <= max && !s.Any(char.IsControl);
         if (!Guid.TryParseExact(Id, "N", out _) || !Clean(Name, 120) || string.IsNullOrWhiteSpace(Name))
             throw new InvalidOperationException("Enter a connection name (up to 120 characters).");
+        if (!Clean(Group, 80) || Group != Group.Trim())
+            throw new InvalidOperationException("Group names must be at most 80 characters without leading/trailing whitespace or control characters.");
         if (!Clean(Host, 253) || Host.Length == 0 || Host != Host.Trim() ||
             Uri.CheckHostName(Host.Trim('[', ']')) == UriHostNameType.Unknown ||
             Host.Any(c => char.IsWhiteSpace(c) || c is '/' or '\\' or '"'))

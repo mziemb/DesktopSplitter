@@ -64,12 +64,22 @@ public sealed class TrayIconService : IDisposable
     {
         foreach (var item in _rdpItem.DropDownItems.Cast<ToolStripItem>().ToArray()) item.Dispose();
         _rdpItem.DropDownItems.Clear();
-        foreach (var connection in connections.OrderBy(c => c.Name))
+        foreach (var group in RdpMenuPolicy.Build(connections))
         {
-            string id = connection.Id;
-            var item = new ToolStripMenuItem(connection.Name.Replace("&", "&&")) { ToolTipText = connection.Address };
-            item.Click += (_, _) => RdpConnectionRequested?.Invoke(id);
-            _rdpItem.DropDownItems.Add(item);
+            var target = _rdpItem.DropDownItems;
+            if (group.Name.Length > 0)
+            {
+                var submenu = new ToolStripMenuItem(group.Name.Replace("&", "&&"));
+                target.Add(submenu);
+                target = submenu.DropDownItems;
+            }
+            foreach (var connection in group.Connections)
+            {
+                string id = connection.Id;
+                var item = new ToolStripMenuItem(connection.Name.Replace("&", "&&")) { ToolTipText = connection.Address };
+                item.Click += (_, _) => RdpConnectionRequested?.Invoke(id);
+                target.Add(item);
+            }
         }
         if (_rdpItem.DropDownItems.Count == 0)
             _rdpItem.DropDownItems.Add(new ToolStripMenuItem("No saved connections") { Enabled = false });
