@@ -13,13 +13,31 @@ Microsoft's Indirect Display Driver framework, with no vendor-specific APIs.
 ## MZ releases
 
 This fork of [swiiftex/DesktopSplitter](https://github.com/swiiftex/DesktopSplitter)
-starts its own version series at `1.0.0`. GitHub releases use the name
-`DesktopSplitter MZ 1.0.0` and tag `mz-v1.0.0`. The matching installer is
-`DesktopSplitterSetup-MZ-1.0.0.exe`.
+started its own version series at `1.0.0`. The current version is **1.1.0**.
+The release naming convention is `DesktopSplitter MZ 1.1.0` with tag
+`mz-v1.1.0`; the matching installer is `DesktopSplitterSetup-MZ-1.1.0.exe`.
+See [CHANGELOG.md](CHANGELOG.md) for release changes.
 
 Open **About** in the main window to see the release, UTC build date and build
 number. GitHub Actions builds use the workflow run number and attempt
 (`run.attempt`). Local builds use a UTC build number in `yyyyMMddHHmmss` format.
+
+## RDP connections from the tray
+
+Save RDP profiles under **RDP connections → Manage connections…** in the system
+tray. Assign a group such as **Work** to organize profiles into submenus, or leave
+the group blank to keep a connection directly in the RDP menu.
+
+Opening a connection shows the current Windows display layout. Select physical
+or virtual displays and choose the **remote** primary without changing the local
+primary. The physical display being split is shown but cannot be selected; use
+its virtual segments. Each profile remembers the last launched layout separately
+for each stable monitor set, including after display renumbering or app restart.
+
+Selected displays must share edges. Changed, missing or ambiguous displays stop
+the launch instead of silently choosing another monitor. Windows Remote Desktop
+Connection handles authentication; DesktopSplitter does not store passwords.
+See [the RDP guide](docs/TRAY_RDP_CONNECTIONS.md) for details and limitations.
 
 ## Installing
 
