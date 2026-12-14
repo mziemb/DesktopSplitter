@@ -1,22 +1,37 @@
-# DesktopSplitter
+# DesktopSplitter MZ
 
-Split a single physical monitor into **2, 3, or 4 real virtual monitors** on
-Windows. Unlike window managers (FancyZones etc.), the segments are genuine
-monitors as far as Windows and every application is concerned — each has its
-own resolution, taskbar behavior, fullscreen support, and DPI, and each runs
-at the physical monitor's maximum refresh rate (verified at 240 Hz end to
-end).
+Turn one Windows display into **2, 3 or 4 virtual monitors**. On a 5120 × 1440
+ultrawide, for example, you can run a full-screen app on a 2560 × 1440 center
+display and keep chat and documentation visible on either side.
 
-Works on any GPU vendor (AMD, NVIDIA, Intel): it is built on **IddCx**,
-Microsoft's Indirect Display Driver framework, with no vendor-specific APIs.
+[Monitor layouts](#layouts) · [RDP guide](docs/TRAY_RDP_CONNECTIONS.md) · [Releases](https://github.com/mziemb/DesktopSplitter/releases) · [Build from source](docs/BUILDING.md)
+
+## What the MZ fork adds
+
+This fork of [swiiftex/DesktopSplitter](https://github.com/swiiftex/DesktopSplitter)
+adds **Remote Desktop profiles** to the system tray. Choose which monitors to
+use for each connection and which one should be primary in the remote session.
+Your local primary display stays the same when you connect. DesktopSplitter
+remembers each layout, so you can switch between workstations without
+reconfiguring RDP every time.
+
+The virtual display driver uses Microsoft's IddCx framework. Windows treats
+each segment as a separate display with its own resolution and scaling.
+The driver works with AMD, NVIDIA and Intel graphics.
+
+[![Buy me a coffee](docs/buycoffee.svg)](https://buycoffee.to/mziemb)
+
+If the RDP tools save you time, you can support [@mziemb](https://github.com/mziemb)'s
+work on this fork. Contributions are optional and unlock no extra features.
 
 ## MZ releases
 
-This fork of [swiiftex/DesktopSplitter](https://github.com/swiiftex/DesktopSplitter)
-started its own version series at `1.0.0`. The current version is **1.1.0**.
-The release naming convention is `DesktopSplitter MZ 1.1.0` with tag
-`mz-v1.1.0`; the matching installer is `DesktopSplitterSetup-MZ-1.1.0.exe`.
-See [CHANGELOG.md](CHANGELOG.md) for release changes.
+**Source version: 1.1.0.** The MZ series starts at 1.0.0. See the
+[changelog](CHANGELOG.md) for what changed in each version.
+
+Check the installer version on the [Releases page](https://github.com/mziemb/DesktopSplitter/releases).
+The older `DesktopSplitterSetup-0.5.6.exe` predates the MZ 1.1.0 RDP features.
+For those features, use an MZ 1.1.0 or newer build, or [build from source](docs/BUILDING.md).
 
 Open **About** in the main window to see the release, UTC build date and build
 number. GitHub Actions builds use the workflow run number and attempt
@@ -41,8 +56,7 @@ See [the RDP guide](docs/TRAY_RDP_CONNECTIONS.md) for details and limitations.
 
 ## Installing
 
-Run **`DesktopSplitterSetup.exe`** — a single-file, dependency-free installer
-(no .NET required on the target machine):
+Run the single-file **DesktopSplitterSetup** installer for your version. The target PC does not need a separate .NET installation.
 
 - Traditional wizard: install location, desktop / Start-menu shortcuts,
   optional experimental display hiding (see below).
