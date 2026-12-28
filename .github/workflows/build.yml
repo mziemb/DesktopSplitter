@@ -205,4 +205,5 @@ jobs:
         with:
           name: DesktopSplitterSetup-MZ-${{ steps.stamp.outputs.version }}
           path: DesktopSplitterSetup-MZ-${{ steps.stamp.outputs.version }}.exe
+          retention-days: 3
           compression-level: 0
